@@ -1,0 +1,57 @@
+#include "codexion.h"
+
+void        assign_data(t_data *data, char **argv)
+{
+    data->number_of_coders = atoi(argv[1]);
+    data->time_to_burnout = (long)atoi(argv[2]);
+    data->time_to_compile = (long)atoi(argv[3]);
+    data->time_to_debug = (long)atoi(argv[4]);
+    data->time_to_refactor = (long)atoi(argv[5]);
+    data->number_of_compiles_required = atoi(argv[6]);
+    data->dongle_cooldown = atoi(argv[7]);
+    data->start_time = get_time();
+    data->simulation_finished = false;
+    assign_mutex(&data->write_lock, 1);
+}
+
+void        assign_coders(t_data *data, t_coder *coders)
+{
+    int         i;
+
+    i = 0;
+    while (i < data->number_of_coders)
+    {
+        coders[i].id = i + 1;
+        coders[i].compiles_done = 0;
+        coders[i].last_compilation = data->start_time;
+        coders[i].rules = data;
+        coders[i].right_dongle = &data->dongles[i];
+        if (i == data->number_of_coders - 1)
+            coders[i].left_dongle = &data->dongles[0];
+        else
+            coders[i].left_dongle = &data->dongles[i + 1];
+        i++;
+    }
+}
+
+
+t_data        *initialize(char **argv)
+{
+    t_data         *data;
+
+    data = malloc(sizeof(t_data));
+    if (!data)
+        return NULL;
+    memset(data, 0, sizeof(t_data));
+    assign_data(data, argv);
+    data->dongles = malloc(sizeof(pthread_mutex_t) * data->number_of_coders);
+    if (!data->dongles)
+        return (free(data), NULL);
+    if (assign_mutex(data->dongles, data->number_of_coders) != 0)
+        return (free(data), free(data->dongles), NULL);
+    data->coders = malloc(sizeof(t_coder) * data->number_of_coders);
+    if (!data->coders)
+        return(free(data), free(data->dongles), NULL);
+    assign_coders(data, data->coders);
+    return (data);
+}

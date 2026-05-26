@@ -1,0 +1,97 @@
+#ifndef CODEXION_H
+# define CODEXION_H
+
+#include <stdlib.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/time.h>
+#include <unistd.h>
+#include <stdbool.h>
+
+typedef struct s_coder t_coder;
+
+typedef struct s_fifo
+{
+    int         *queue;
+    long         head;
+    long        tail;
+    pthread_mutex_t     lock;
+    pthread_cond_t      cond;
+}           t_fifo;
+
+typedef struct s_data
+{
+	int		number_of_coders;
+	long		time_to_burnout;
+	long		time_to_compile;
+	long		time_to_debug;
+	long		time_to_refactor;
+	long		number_of_compiles_required;
+	long		dongle_cooldown;
+	long		start_time;
+    bool        simulation_finished;
+    pthread_mutex_t write_lock;
+    pthread_mutex_t	*dongles;
+	t_coder			*coders;
+}			t_data;
+
+typedef struct s_coder
+{
+	int			id;
+	int			compiles_done;
+	long long	last_compilation;
+	pthread_t	thread_id;
+	t_data		*rules;
+	pthread_mutex_t	*left_dongle;
+	pthread_mutex_t	*right_dongle;
+}			t_coder;
+
+// UTILS
+
+int		input_validator(char **argv);
+long    get_time(void);
+void        write_status(t_coder *coder, char *msg);
+void        precise_sleep(long duration, t_data *data);
+
+
+
+
+// INITIALIZER
+
+void        start_simulation(t_data *data);
+void       assign_data(t_data *data, char **argv);
+void        assign_coders(t_data *data, t_coder *coders);
+int        assign_mutex(pthread_mutex_t *mtx, int amount);
+t_data        *initialize(char **argv);
+void        *routine(void *arg);
+void        init_threads(t_data *data);
+void        *monitor_routine(void *arg);
+
+// ACTIONS
+
+void	debug(t_coder *coders);
+void        get_dongles(t_coder *coders);
+void        compile(t_coder *coders);
+void        refactor(t_coder *coders);
+void        release_dongles(t_coder *coders);
+
+
+// TEST
+
+void    test(t_data *data);
+
+
+// PARSING
+
+int     input_validator(char **argv);
+
+
+// ACTIONS
+
+void        get_dongles(t_coder *coders);
+
+
+
+
+#endif
