@@ -21,7 +21,7 @@ int	main(int argc, char**argv)
 	test(data);
 
 	// start the actual simulation
-	start_simulation(data);
+	start_threads(data);
 	/*free_all();*/
 }
 

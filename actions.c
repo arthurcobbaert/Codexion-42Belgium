@@ -2,9 +2,10 @@
 
 void        get_dongles(t_coder *coders)
 {
-    if (coders->left_dongle < coders->right_dongle)
+    if (coders->id % 2 != 0)
     {
         // goes for left dongle first
+        
         pthread_mutex_lock(coders->left_dongle);
         write_status(coders, "has taken a dongle");
         // then go for right dongle
@@ -25,12 +26,14 @@ void        get_dongles(t_coder *coders)
 
 void        compile(t_coder *coders)
 {
-    write_status(coders, "is compiling");
+    pthread_mutex_lock(&coders->rules->simulation_lock);
     coders->last_compilation = get_time();
+    pthread_mutex_unlock(&coders->rules->simulation_lock);
+    write_status(coders, "is compiling");
     precise_sleep(coders->rules->time_to_compile, coders->rules);
+    pthread_mutex_lock(&coders->rules->coder_lock);
     coders->compiles_done += 1;
-    //if (coders->compiles_done >= coders->rules->number_of_compiles_required)
-        //pthread_mutex_destroy(coders);
+    pthread_mutex_unlock(&coders->rules->coder_lock);
 }
 
 void        debug(t_coder *coders)

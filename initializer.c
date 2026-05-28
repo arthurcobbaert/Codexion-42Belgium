@@ -12,6 +12,22 @@ void        assign_data(t_data *data, char **argv)
     data->start_time = get_time();
     data->simulation_finished = false;
     assign_mutex(&data->write_lock, 1);
+    assign_mutex(&data->coder_lock, 1);
+    assign_mutex(&data->simulation_lock, 1);
+}
+
+int        assign_mutex(pthread_mutex_t *mtx, int amount)
+{
+    int        i;
+
+    i = 0;
+    while (i < amount)
+    {
+        if (pthread_mutex_init(&mtx[i], NULL) != 0)
+            return 1;
+        i++;
+    }
+    return 0;
 }
 
 void        assign_coders(t_data *data, t_coder *coders)

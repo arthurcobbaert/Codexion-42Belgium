@@ -8,6 +8,8 @@ SRCS =		main.c \
 			initializer.c \
 			start_routine.c \
 			actions.c \
+			time.c \
+			monitor.c \
 
 
 
