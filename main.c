@@ -22,6 +22,9 @@ int	main(int argc, char**argv)
 
 	// start the actual simulation
 	start_threads(data);
+	pthread_mutex_lock(&data->write_lock);
+    printf("Total of compilations: %ld\n", data->total_compiled);
+    pthread_mutex_unlock(&data->write_lock);
 	/*free_all();*/
 }
 

@@ -35,3 +35,15 @@ void        write_status(t_coder *coder, char *msg)
     printf("%ld %d %s\n", time, coder->id, msg);
     pthread_mutex_unlock(&coder->rules->write_lock);
 }
+
+void        lock_dongle(t_dongle *dongle)
+{
+    while (1)
+    {
+        pthread_mutex_lock(&dongle->mtx);
+        if (get_time() >= dongle->available_at)
+            return ;
+        pthread_mutex_unlock(&dongle->mtx);
+        usleep(500);
+    }
+}

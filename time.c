@@ -1,20 +1,13 @@
 #include "codexion.h"
 
 
-void        precise_sleep(long duration, t_data *data)
+void        precise_sleep(long duration)
 {
     long        start_time;
 
     start_time = get_time();
     while ((get_time() - start_time) < duration)
     {
-        pthread_mutex_lock(&data->write_lock);
-        if (data->simulation_finished)
-        {
-            pthread_mutex_unlock(&data->write_lock);
-            break;
-        }
-        pthread_mutex_unlock(&data->write_lock);
         usleep(500);
     }
 }

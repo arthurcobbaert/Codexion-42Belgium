@@ -10,7 +10,7 @@ SRCS =		main.c \
 			actions.c \
 			time.c \
 			monitor.c \
-
+			fifo.c \
 
 
 MY_OBJS = $(SRCS:.c=.o )

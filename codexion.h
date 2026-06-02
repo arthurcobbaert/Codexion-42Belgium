@@ -13,12 +13,19 @@ typedef struct s_coder t_coder;
 
 typedef struct s_fifo
 {
-    int         *queue;
+    int         turn;
     long         head;
     long        tail;
     pthread_mutex_t     lock;
     pthread_cond_t      cond;
 }           t_fifo;
+
+typedef struct s_dongle
+{
+    pthread_mutex_t mtx;
+    long long       available_at;
+}           t_dongle;
+
 
 typedef struct s_data
 {
@@ -34,8 +41,10 @@ typedef struct s_data
     pthread_mutex_t simulation_lock;
     pthread_mutex_t coder_lock;
     pthread_mutex_t write_lock;
-    pthread_mutex_t	*dongles;
+    t_dongle	*dongles;
 	t_coder			*coders;
+    t_fifo          fifo;
+    long            total_compiled;
 }			t_data;
 
 typedef struct s_coder
@@ -45,8 +54,8 @@ typedef struct s_coder
 	long long	last_compilation;
 	pthread_t	thread_id;
 	t_data		*rules;
-	pthread_mutex_t	*left_dongle;
-	pthread_mutex_t	*right_dongle;
+	t_dongle	*left_dongle;
+	t_dongle	*right_dongle;
 }			t_coder;
 
 // UTILS
@@ -54,7 +63,9 @@ typedef struct s_coder
 int		input_validator(char **argv);
 long    get_time(void);
 void        write_status(t_coder *coder, char *msg);
-void        precise_sleep(long duration, t_data *data);
+void        precise_sleep(long duration);
+void        lock_dongle(t_dongle *dongle);
+
 
 // INITIALIZER
 
@@ -81,16 +92,7 @@ void        release_dongles(t_coder *coders);
 void    test(t_data *data);
 
 
-// PARSING
-
-int     input_validator(char **argv);
-
-
-// ACTIONS
-
-void        get_dongles(t_coder *coders);
-
-
-
+void        enqueue(t_fifo *fifo, int id);
+void        dequeue(t_fifo *fifo, int num_coders);
 
 #endif

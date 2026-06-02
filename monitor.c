@@ -3,8 +3,11 @@
 void        *monitor_routine(void *arg)
 {
     int         i;
+    long long   last;
+    int         done;
     t_data      *data;
 
+    last = 0;
     data = (t_data *)arg;
     i = 0;
     while (1)
@@ -12,9 +15,13 @@ void        *monitor_routine(void *arg)
         i = 0;
         while (i < data->number_of_coders)
         {
-            if (data->coders[i].compiles_done == data->number_of_compiles_required)
+            pthread_mutex_lock(&data->coder_lock);
+            last = data->coders[i].last_compilation;
+            done = data->coders[i].compiles_done;
+            pthread_mutex_unlock(&data->coder_lock);
+            if (done == data->number_of_compiles_required)
                 return NULL;
-            if (get_time() - data->coders[i].last_compilation >= data->time_to_burnout)
+            if (get_time() - last >= data->time_to_burnout)
             {
                 pthread_mutex_lock(&data->simulation_lock);
                 data->simulation_finished = true;
@@ -24,7 +31,6 @@ void        *monitor_routine(void *arg)
                 pthread_mutex_unlock(&data->write_lock);
                 return NULL;
             }
-            pthread_mutex_unlock(&data->simulation_lock);
             i++;
         }
         usleep(500);
