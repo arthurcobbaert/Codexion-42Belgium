@@ -38,8 +38,7 @@ void        *routine(void *arg)
         return NULL;
     while (!coder->rules->simulation_finished)
     {
-        enqueue(&coder->rules->fifo, coder->id);
-        dequeue(&coder->rules->fifo, coder->rules->number_of_coders);
+
         get_dongles(coder);
         //compile -> acquire the dongles, and start compiling
         compile(coder);

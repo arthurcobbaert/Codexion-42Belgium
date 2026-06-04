@@ -11,19 +11,24 @@
 
 typedef struct s_coder t_coder;
 
-typedef struct s_fifo
+typedef struct s_request
 {
-    int         turn;
-    long         head;
-    long        tail;
-    pthread_mutex_t     lock;
+    int                 coder_id;
+    long long           timestamp;   // when request was enqueued
+    int                 granted;
+    pthread_mutex_t     mtx;
     pthread_cond_t      cond;
-}           t_fifo;
+    struct s_request    *next;
+}   t_request;
+
 
 typedef struct s_dongle
 {
-    pthread_mutex_t mtx;
-    long long       available_at;
+    pthread_mutex_t     mtx;
+    t_request			*queue_head;
+	t_request			*queue_tail;
+    long long           available_at;
+	int					in_use;
 }           t_dongle;
 
 
@@ -43,7 +48,6 @@ typedef struct s_data
     pthread_mutex_t write_lock;
     t_dongle	*dongles;
 	t_coder			*coders;
-    t_fifo          fifo;
     long            total_compiled;
 }			t_data;
 
@@ -92,7 +96,8 @@ void        release_dongles(t_coder *coders);
 void    test(t_data *data);
 
 
-void        enqueue(t_fifo *fifo, int id);
-void        dequeue(t_fifo *fifo, int num_coders);
+void    lock_dongle_fifo(t_dongle *dongle);
+void    unlock_dongle_fifo(t_dongle *dongle, long long cooldown_ms);
+
 
 #endif

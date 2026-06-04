@@ -11,7 +11,6 @@ void        assign_data(t_data *data, char **argv)
     data->dongle_cooldown = atoi(argv[7]);
     data->start_time = get_time();
     data->simulation_finished = false;
-    data->fifo.turn = 1;
     assign_mutex(&data->write_lock, 1);
     assign_mutex(&data->coder_lock, 1);
     assign_mutex(&data->simulation_lock, 1);
@@ -51,7 +50,6 @@ void        assign_coders(t_data *data, t_coder *coders)
     }
 }
 
-
 t_data        *initialize(char **argv)
 {
     t_data         *data;
@@ -60,7 +58,6 @@ t_data        *initialize(char **argv)
     data = malloc(sizeof(t_data));
     if (!data)
         return NULL;
-    memset(data, 0, sizeof(t_data));
     assign_data(data, argv);
     data->dongles = malloc(sizeof(t_dongle) * data->number_of_coders);
     if (!data->dongles)
@@ -68,8 +65,11 @@ t_data        *initialize(char **argv)
     i = 0;
     while (i < data->number_of_coders)
     {
-        pthread_mutex_init(&data->dongles[i].mtx, NULL);
+        data->dongles[i].in_use = 0;
         data->dongles[i].available_at = 0;
+        data->dongles[i].queue_head = NULL;
+        data->dongles[i].queue_tail = NULL;
+        pthread_mutex_init(&data->dongles[i].mtx, NULL);
         i++;
     }
     data->coders = malloc(sizeof(t_coder) * data->number_of_coders);

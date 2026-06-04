@@ -16,20 +16,19 @@ void        get_dongles(t_coder *coders)
     {
         // goes for left dongle first
         
-        lock_dongle(coders->left_dongle);
+        lock_dongle_fifo(coders->left_dongle);
         write_status(coders, "has taken a dongle");
         // then go for right dongle
-        lock_dongle(coders->right_dongle);
+        lock_dongle_fifo(coders->right_dongle);
         write_status(coders, "has taken a dongle");
-
     }
     else            // THEY EXECUTE THE OPPOSITE ORDERS DEPENDING ON CODER ID
     {
         // goes for right dongle first
-        lock_dongle(coders->right_dongle);
+        lock_dongle_fifo(coders->right_dongle);
         write_status(coders, "has taken a dongle");
         // then for left dongle
-        lock_dongle(coders->left_dongle);
+        lock_dongle_fifo(coders->left_dongle);
         write_status(coders, "has taken a dongle");
     }
 }
@@ -61,8 +60,6 @@ void        refactor(t_coder *coders)
 
 void        release_dongles(t_coder *coders)
 {
-    coders->left_dongle->available_at = get_time() + coders->rules->dongle_cooldown;
-    pthread_mutex_unlock(&coders->left_dongle->mtx);
-    coders->right_dongle->available_at = get_time() + coders->rules->dongle_cooldown;
-    pthread_mutex_unlock(&coders->right_dongle->mtx);
+    unlock_dongle_fifo(coders->left_dongle, coders->rules->dongle_cooldown);
+    unlock_dongle_fifo(coders->right_dongle, coders->rules->dongle_cooldown);
 }

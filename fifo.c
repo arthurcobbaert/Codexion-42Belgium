@@ -1,18 +1,70 @@
 #include "codexion.h"
 
-void        enqueue(t_fifo *fifo, int id)
+static void enqueue(t_dongle *dongle, t_request *req)
 {
-    pthread_mutex_lock(&fifo->lock);
-    
-    while(fifo->turn != id)
-        pthread_cond_wait(&fifo->cond, &fifo->lock);
-    pthread_mutex_unlock(&fifo->lock);
+    req->next = NULL;
+    if (dongle->queue_tail)
+        dongle->queue_tail->next = req;
+    else
+        dongle->queue_head = req;
+    dongle->queue_tail = req;
 }
 
-void        dequeue(t_fifo *fifo, int num_coders)
+static t_request *dequeue(t_dongle *dongle)
 {
-    pthread_mutex_lock(&fifo->lock);
-    fifo->turn = (fifo->turn % num_coders) + 1;
-    pthread_cond_broadcast(&fifo->cond);
-    pthread_mutex_unlock(&fifo->lock);
+    t_request *req;
+
+    req = dongle->queue_head;
+    if (!req)
+        return NULL;
+    dongle->queue_head = req->next;
+    if (!dongle->queue_head)
+        dongle->queue_tail = NULL;
+    req->next = NULL;
+    return req;
+}
+
+
+void    lock_dongle_fifo(t_dongle *dongle)
+{
+    t_request req;
+
+    // Build the request on the stack — no malloc needed
+    req.timestamp = get_time();
+    req.granted   = 0;
+    req.next      = NULL;
+    assign_mutex(&req.mtx, 1);
+    pthread_cond_init(&req.cond, NULL);
+
+    pthread_mutex_lock(&dongle->mtx);
+    enqueue(dongle, &req);
+
+    // Wake loop: we are at the head AND cooldown has passed
+    while (dongle->queue_head != &req
+           || get_time() < dongle->available_at
+            || dongle->in_use)
+    {
+        // How long until we might be grantable?
+        long long wait_us = (dongle->available_at - get_time());
+        pthread_mutex_unlock(&dongle->mtx);
+        if (wait_us > 0)
+            precise_sleep(wait_us);
+        else
+            usleep(100);
+        pthread_mutex_lock(&dongle->mtx);
+    }
+    dongle->in_use = 1;
+    // We are head of queue and cooldown is over — take it
+    dequeue(dongle);
+    pthread_mutex_unlock(&dongle->mtx);
+    pthread_mutex_destroy(&req.mtx);
+    pthread_cond_destroy(&req.cond);
+}
+
+void    unlock_dongle_fifo(t_dongle *dongle, long long cooldown_ms)
+{
+    pthread_mutex_lock(&dongle->mtx);
+    dongle->in_use = 0;
+    dongle->available_at = get_time() + cooldown_ms;
+    pthread_mutex_unlock(&dongle->mtx);
 }
