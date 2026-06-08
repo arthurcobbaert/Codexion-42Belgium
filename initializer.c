@@ -3,12 +3,16 @@
 void        assign_data(t_data *data, char **argv)
 {
     data->number_of_coders = atoi(argv[1]);
-    data->time_to_burnout = (long)atoi(argv[2]);
-    data->time_to_compile = (long)atoi(argv[3]);
-    data->time_to_debug = (long)atoi(argv[4]);
-    data->time_to_refactor = (long)atoi(argv[5]);
+    data->time_to_burnout = (long long)atoi(argv[2]);
+    data->time_to_compile = (long long)atoi(argv[3]);
+    data->time_to_debug = (long long)atoi(argv[4]);
+    data->time_to_refactor = (long long)atoi(argv[5]);
     data->number_of_compiles_required = atoi(argv[6]);
     data->dongle_cooldown = atoi(argv[7]);
+    if (strcmp(argv[8], "fifo") == 0)
+        data->scheduler = FIFO;
+    else
+        data->scheduler = EDF;
     data->start_time = get_time();
     data->simulation_finished = false;
     assign_mutex(&data->write_lock, 1);
@@ -30,22 +34,22 @@ int        assign_mutex(pthread_mutex_t *mtx, int amount)
     return 0;
 }
 
-void        assign_coders(t_data *data, t_coder *coders)
+void        assign_coders(t_data *data, t_coder *coder)
 {
     int         i;
 
     i = 0;
     while (i < data->number_of_coders)
     {
-        coders[i].id = i + 1;
-        coders[i].compiles_done = 0;
-        coders[i].last_compilation = data->start_time;
-        coders[i].rules = data;
-        coders[i].right_dongle = &data->dongles[i];
+        coder[i].id = i + 1;
+        coder[i].compiles_done = 0;
+        coder[i].last_compilation = data->start_time;
+        coder[i].rules = data;
+        coder[i].right_dongle = &data->dongles[i];
         if (i == data->number_of_coders - 1)
-            coders[i].left_dongle = &data->dongles[0];
+            coder[i].left_dongle = &data->dongles[0];
         else
-            coders[i].left_dongle = &data->dongles[i + 1];
+            coder[i].left_dongle = &data->dongles[i + 1];
         i++;
     }
 }

@@ -5,15 +5,15 @@ int	main(int argc, char**argv)
 {
 	t_data		*data;
 
-	if (argc != 8)
+	if (argc != 9)
 	{
-		printf("%s", "You should provide 8 arguments!\n");
+		printf("%s", "ERROR: You should provide valid arguments!!!\n");
 		return 0;
 	}
 	// parsing
 	if (!input_validator(argv))
 	{
-		printf("%s", "You should provide only positive numbers\n");
+		printf("%s", "ERROR: You should provide valid arguments!!!\n");
 		return 0;
 	}
 	// initializing the data
@@ -27,6 +27,14 @@ int	main(int argc, char**argv)
     pthread_mutex_unlock(&data->write_lock);
 	/*free_all();*/
 }
+
+
+
+
+
+
+
+
 
 void	test(t_data *data)
 {

@@ -33,14 +33,14 @@ void        *routine(void *arg)
     t_coder     *coder;
 
     coder = (t_coder *)arg;
-
     if (coder->rules->number_of_compiles_required == 0)
         return NULL;
     while (!coder->rules->simulation_finished)
     {
-
-        get_dongles(coder);
-        //compile -> acquire the dongles, and start compiling
+        if (coder->rules->scheduler == FIFO)
+            get_dongles_fifo(coder);
+        //else
+            //get_dongles_edf
         compile(coder);
         release_dongles(coder);
         pthread_mutex_lock(&coder->rules->coder_lock);
@@ -50,11 +50,7 @@ void        *routine(void *arg)
             return 0;
         }
         pthread_mutex_unlock(&coder->rules->coder_lock);
-        // after the dongles are used, implement a spinlock so that the cooldown is present
-
-        //debug -> figure out an usleep (time_to_debug)
         debug(coder);
-        //refactor -> figure out usleep (time_to_refactor)
         refactor(coder);
     }
     return 0;

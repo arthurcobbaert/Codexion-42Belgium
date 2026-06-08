@@ -24,6 +24,37 @@ static t_request *dequeue(t_dongle *dongle)
     return req;
 }
 
+void        get_dongles_fifo(t_coder *coder)
+{
+    if (coder->rules->number_of_coders == 1)
+    {
+        pthread_mutex_lock(&coder->right_dongle->mtx);
+        write_status(coder, "has taken a dongle");
+        pthread_mutex_unlock(&coder->right_dongle->mtx);
+        pthread_mutex_lock(&coder->rules->simulation_lock);
+        coder->rules->simulation_finished = true;
+        pthread_mutex_unlock(&coder->rules->simulation_lock);
+        return ;
+    }
+    if (coder->id % 2 != 0)
+    {
+        // goes for left dongle first
+        lock_dongle_fifo(coder->left_dongle);
+        write_status(coder, "has taken a dongle");
+        // then go for right dongle
+        lock_dongle_fifo(coder->right_dongle);
+        write_status(coder, "has taken a dongle");
+    }
+    else            // THEY EXECUTE THE OPPOSITE ORDERS DEPENDING ON CODER ID
+    {
+        // goes for right dongle first
+        lock_dongle_fifo(coder->right_dongle);
+        write_status(coder, "has taken a dongle");
+        // then for left dongle
+        lock_dongle_fifo(coder->left_dongle);
+        write_status(coder, "has taken a dongle");
+    }
+}
 
 void    lock_dongle_fifo(t_dongle *dongle)
 {
