@@ -1,6 +1,6 @@
 NAME = codexion
 CC = cc
-CFLAGS = -Wall -Werror -Wextra -pthread
+CFLAGS = -Wall -Werror -Wextra -pthread -fsanitize=thread
 
 
 SRCS =		main.c \
@@ -11,6 +11,7 @@ SRCS =		main.c \
 			time.c \
 			monitor.c \
 			fifo.c \
+			edf.c \
 
 
 MY_OBJS = $(SRCS:.c=.o )

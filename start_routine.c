@@ -1,57 +1,57 @@
 #include "codexion.h"
 
-
-void        start_threads(t_data *data)
+void	start_threads(t_data *data)
 {
-    int     i;
-    pthread_t   monitor;
+	int			i;
+	pthread_t	monitor;
 
-    if (data->number_of_compiles_required == 0)
-        return ;
-    i = 0;
-    while (i < data->number_of_coders)
-    {
-        if (pthread_create(&data->coders[i].thread_id, NULL, &routine, &data->coders[i]) != 0)
-            return (free(data), free(data->coders));
-        i++;
-    }
-    if (pthread_create(&monitor, NULL, &monitor_routine, data) != 0)
-        return (free(data), free(data->coders));
-    i = 0;
-    while (i < data->number_of_coders)
-    {
-        if (pthread_join(data->coders[i].thread_id, NULL) != 0)
-            return (free(data), free(data->coders));
-        i++;
-    }
-    if (pthread_join(monitor, NULL) != 0)
-        return (free(data), free(data->coders));
+	if (data->number_of_compiles_required == 0)
+		return ;
+	i = 0;
+	while (i < data->number_of_coders)
+	{
+		if (pthread_create(&data->coders[i].thread_id, NULL, &routine,
+				&data->coders[i]) != 0)
+			return ;
+		i++;
+	}
+	if (pthread_create(&monitor, NULL, &monitor_routine, data) != 0)
+		return ;
+	i = 0;
+	while (i < data->number_of_coders)
+	{
+		if (pthread_join(data->coders[i].thread_id, NULL) != 0)
+			return ;
+		i++;
+	}
+	if (pthread_join(monitor, NULL) != 0)
+		return ;
 }
 
-void        *routine(void *arg)
+void	*routine(void *arg)
 {
-    t_coder     *coder;
+	t_coder		*coder;
 
-    coder = (t_coder *)arg;
-    if (coder->rules->number_of_compiles_required == 0)
-        return NULL;
-    while (!coder->rules->simulation_finished)
-    {
-        if (coder->rules->scheduler == FIFO)
-            get_dongles_fifo(coder);
-        //else
-            //get_dongles_edf
-        compile(coder);
-        release_dongles(coder);
-        pthread_mutex_lock(&coder->rules->coder_lock);
-        if (coder->compiles_done == coder->rules->number_of_compiles_required)
-        {
-            pthread_mutex_unlock(&coder->rules->coder_lock);
-            return 0;
-        }
-        pthread_mutex_unlock(&coder->rules->coder_lock);
-        debug(coder);
-        refactor(coder);
-    }
-    return 0;
+	coder = (t_coder *)arg;
+	if (coder->rules->number_of_compiles_required == 0)
+		return (NULL);
+	while (!sim_is_over(coder))
+	{
+		if (coder->rules->scheduler == FIFO)
+			get_dongles_fifo(coder);
+		else
+			get_dongles_edf(coder);
+		compile(coder);
+		release_dongles(coder);
+		pthread_mutex_lock(&coder->rules->coder_lock);
+		if (coder->compiles_done == coder->rules->number_of_compiles_required)
+		{
+			pthread_mutex_unlock(&coder->rules->coder_lock);
+			return (0);
+		}
+		pthread_mutex_unlock(&coder->rules->coder_lock);
+		debug(coder);
+		refactor(coder);
+	}
+	return (0);
 }
