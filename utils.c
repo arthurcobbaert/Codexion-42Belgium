@@ -6,18 +6,14 @@ int	input_validator(char **argv)
 	int	j;
 
 	if (atoi(argv[1]) < 1)
-	{
-		printf("%s", "Number of coders cannot be less than one.\n");
 		return (0);
-	}
 	if (!(strcmp(argv[8], "edf") == 0 || strcmp(argv[8], "fifo") == 0))
-	{
-		printf("%s", "Scheduler has to be 'fifo' or 'edf'.\n");
 		return (0);
-	}
 	i = 1;
 	while (i <= 7)
 	{
+		if (!argv[i])
+			return (0);
 		j = 0;
 		while (argv[i][j])
 		{
